@@ -1,0 +1,10 @@
+# Éviter de pousser les secrets
+.env
+
+# Éviter de pousser les fichiers de données locaux des bases (si tu les as mis dans ton dossier)
+postgres_data/
+mongo_data/
+
+# Fichiers système
+.DS_Store
+Thumbs.db

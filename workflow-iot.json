@@ -1,0 +1,389 @@
+{
+  "name": "Atelier 2 - Pipeline DataOps",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sensor-data",
+        "responseCode": null,
+        "options": {}
+      },
+      "id": "8ad928d1-d513-4f6b-a992-662f99ae08cb",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        112
+      ],
+      "webhookId": "f9c6f553-fee7-421b-84ec-249a5d88c9a0"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  const temp = item.json.body.valeur_mesure;\n  \n  // Validation : entre -10 et 50 inclus\n  if (temp >= -10 && temp <= 50) {\n    item.json.body.validation_statut = \"VALIDE\";\n  } else {\n    item.json.body.validation_statut = \"ERREUR_LIMITE\";\n  }\n}\n\n// Retourne toujours une valeur comme demandé\nreturn $input.all();"
+      },
+      "id": "fca9773d-af85-4a71-9e94-0e63250274d6",
+      "name": "Validation JS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "id_evenement",
+              "stringValue": "={{ $json.body.id_evenement }}"
+            },
+            {
+              "name": "id_capteur",
+              "type": "numberValue",
+              "numberValue": "={{ $json.body.id_capteur }}"
+            },
+            {
+              "name": "valeur_mesure",
+              "type": "numberValue",
+              "numberValue": "={{ $json.body.valeur_mesure }}"
+            },
+            {
+              "name": "timestamp",
+              "stringValue": "={{ $json.body.timestamp }}"
+            },
+            {
+              "name": "validation_statut",
+              "stringValue": "={{ $json.body.validation_statut }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "99ab6cda-b50d-491d-8c9e-16d6c9ad0a3d",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "=capteurs_telemetrie",
+          "mode": ""
+        },
+        "columns": {
+          "0": "i",
+          "1": "d",
+          "2": "_",
+          "3": "e",
+          "4": "v",
+          "5": "e",
+          "6": "n",
+          "7": "e",
+          "8": "m",
+          "9": "e",
+          "10": "n",
+          "11": "t",
+          "12": ",",
+          "13": "i",
+          "14": "d",
+          "15": "_",
+          "16": "c",
+          "17": "a",
+          "18": "p",
+          "19": "t",
+          "20": "e",
+          "21": "u",
+          "22": "r",
+          "23": ",",
+          "24": "v",
+          "25": "a",
+          "26": "l",
+          "27": "e",
+          "28": "u",
+          "29": "r",
+          "30": "_",
+          "31": "m",
+          "32": "e",
+          "33": "s",
+          "34": "u",
+          "35": "r",
+          "36": "e",
+          "37": ",",
+          "38": "t",
+          "39": "i",
+          "40": "m",
+          "41": "e",
+          "42": "s",
+          "43": "t",
+          "44": "a",
+          "45": "m",
+          "46": "p",
+          "47": ",",
+          "48": "v",
+          "49": "a",
+          "50": "l",
+          "51": "i",
+          "52": "d",
+          "53": "a",
+          "54": "t",
+          "55": "i",
+          "56": "o",
+          "57": "n",
+          "58": "_",
+          "59": "s",
+          "60": "t",
+          "61": "a",
+          "62": "t",
+          "63": "u",
+          "64": "t",
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_capteur": "={{ $json.body.id_capteur }}",
+            "valeur_mesure": "={{ $json.body.valeur_mesure }}",
+            "id_evenement": "={{ $json.body.id_evenement }}",
+            "timestamp": "={{ $json.body.timestamp }}",
+            "validation_statut": "={{ $json.body.validation_statut }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_evenement",
+              "displayName": "id_evenement",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_capteur",
+              "displayName": "id_capteur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "valeur_mesure",
+              "displayName": "valeur_mesure",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "validation_statut",
+              "displayName": "validation_statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2474e97d-ed17-4748-ad13-b582c087b4f7",
+      "name": "Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        -16
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "eZA4ibjJaFmwPLnv",
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "=Evenements",
+        "fields": "=id_evenement,id_capteur,valeur_mesure,timestamp,validation_statut",
+        "options": {}
+      },
+      "id": "4943cbe8-7a4b-40b5-a402-2ee8e4dcb05b",
+      "name": "MongoDB",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1,
+      "position": [
+        128,
+        224
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "DyiczzOLs1jfDMkE",
+          "name": "MongoDB account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e559da8f-5100-4512-9c97-debfb44c01d1",
+              "leftValue": "={{ $json.error !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -16
+      ],
+      "id": "db9682de-a9c5-429d-80ee-f24eed4f0ded",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "dataops-alert@estiam.local",
+        "toEmail": "tomy@estiam.local",
+        "subject": "🚨 [Pipeline IoT Error] - Échec d'insertion PostgreSQL",
+        "html": "=<h2>🚨 ALERTE DATAOPS : Échec d'ingestion IoT</h2>\n<p>Un point de rupture a été détecté dans le pipeline de l'Atelier 2.</p>\n<hr/>\n<h3>Détails techniques de l'erreur :</h3>\n<ul>\n  <li><strong>Date de l'incident :</strong> {{ $now }}</li>\n  <li><strong>Nœud concerné :</strong> PostgreSQL</li>\n  <li><strong>Message d'erreur de la Base :</strong> {{ $json.error.message }}</li>\n</ul>\n<h3>Données rejetées :</h3>\n<pre>{{ JSON.stringify($json) }}</pre>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        -128
+      ],
+      "id": "41c26be4-ef97-4a2f-b217-94d72dc52451",
+      "name": "Send an Email",
+      "webhookId": "028b220e-f607-4f57-bcd0-afa7c2c58046",
+      "credentials": {
+        "smtp": {
+          "id": "UwybdLaywl4JomUH",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validation JS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation JS": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Postgres",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MongoDB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "518dd2a2-5518-4052-9d84-a85d6238fa6d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "44062c6f6cc227494793f3ad0f6d68bbfe7c60f81f14169c8cce8b9da76393f2"
+  },
+  "nodeGroups": [],
+  "id": "WnJC87xsBK8HPSGI",
+  "tags": []
+}

@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # Service SGBDR : PostgreSQL
+  postgres:
+    image: postgres:15
+    container_name: dataops_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dataops_user
+      POSTGRES_PASSWORD: secure_password_pg
+      POSTGRES_DB: dataops_relational
+    ports:
+      - "5432:5432" # Mapping Port_Local:Port_Conteneur
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dataops_network
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit
+    ports:
+      - "1025:1025" # Port SMTP pour n8n
+      - "8025:8025" # Port Web pour voir la boîte mail
+    networks:
+      - dataops_network # Assure-toi de mettre le même nom de réseau que n8n et postgres
+      
+  # Service Orienté Documents : MongoDB
+  mongodb:
+    image: mongo:6
+    container_name: dataops_mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: dataops_admin
+      MONGO_INITDB_ROOT_PASSWORD: secure_password_mongo
+    ports:
+      - "27017:27017" # Mapping Port_Local:Port_Conteneur
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - dataops_network
+
+# Service d'Automatisation : n8n
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: dataops_n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - dataops_network
+
+# Déclaration des volumes persistants nommés
+volumes:
+  postgres_data:
+    name: dataops_postgres_data
+  mongo_data:
+    name: dataops_mongo_data
+  n8n_data:
+    name: dataops_n8n_data
+
+# Déclaration du réseau commun
+networks:
+  dataops_network:
+    name: dataops_network
